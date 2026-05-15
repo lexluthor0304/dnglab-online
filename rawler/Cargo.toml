@@ -53,7 +53,7 @@ serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
 toml = "0.8"
 uuid = { version = "1.0", features = ["serde", "v4"] }
-weezl = "0.1.7"
+weezl = "0.2.0"
 memmap2 = { version = "0.9.4", optional = true }
 
 [dev-dependencies]

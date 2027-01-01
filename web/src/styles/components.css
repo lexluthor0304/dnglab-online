@@ -256,6 +256,7 @@
 .ad-slot.sidebar { min-height: 600px; }
 
 /* Camera list */
+#camera-table-host { overflow-x: auto; }
 .camera-table {
   width: 100%;
   border-collapse: collapse;

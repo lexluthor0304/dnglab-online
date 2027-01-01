@@ -35,6 +35,7 @@
 
 .site-header .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--unit) * 2);
 }

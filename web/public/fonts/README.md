@@ -1,12 +1,17 @@
 # NeoAnalogLab — pixel fonts
 
 The frontend self-hosts these fonts for crisp, predictable pixel rendering.
-All four are licensed under the SIL Open Font License 1.1 (OFL-1.1).
+All are licensed under the SIL Open Font License 1.1 (OFL-1.1).
 
 | File | Source | Size (woff2) |
 | ---- | ------ | ------------ |
-| `PressStart2P-Regular.woff2` | https://fonts.google.com/specimen/Press+Start+2P (Latin slice from gstatic) | 2.4 KB |
-| `VT323-Regular.woff2` | https://fonts.google.com/specimen/VT323 (Latin slice from gstatic) | 3.3 KB |
+| `PressStart2P-Regular.woff2` | `@fontsource/press-start-2p` 6.0.1, `latin` subset | 12 KB |
+| `PressStart2P-LatinExt.woff2` | same package, `latin-ext` | 9 KB |
+| `PressStart2P-Cyrillic.woff2` | same package, `cyrillic` | 6 KB |
+| `PressStart2P-Symbols.woff2` | same package, `extra` (arrows) | 4 KB |
+| `VT323-Regular.woff2` | `@fontsource/vt323` 6.0.2, `latin` subset | 20 KB |
+| `VT323-LatinExt.woff2` | same package, `latin-ext` | 16 KB |
+| `VT323-Vietnamese.woff2` | same package, `vietnamese` | 8 KB |
 | `DotGothic16-Regular.woff2` | https://github.com/google/fonts/tree/main/ofl/dotgothic16 (TTF → woff2_compress) | 487 KB |
 | `Zpix.woff2` | https://github.com/SolidZORO/zpix-pixel-font v3.1.11 (TTF → woff2_compress) | 846 KB |
 
@@ -22,11 +27,8 @@ The Worker serves these with `Content-Type: font/woff2` and
 ```bash
 brew install woff2
 
-# Latin slices (single-file, served as-is by gstatic):
-curl -L -o PressStart2P-Regular.woff2 \
-  "https://fonts.gstatic.com/s/pressstart2p/v16/e3t4euO8T-267oIAQAu6jDQyK3nYivNm4I81PZQ.woff2"
-curl -L -o VT323-Regular.woff2 \
-  "https://fonts.gstatic.com/s/vt323/v18/pxiKyp0ihIEF2isQFJXUdVNFKPY.woff2"
+# Latin, Cyrillic and Vietnamese subsets: copy files/*-400-normal.woff2 from
+npm pack @fontsource/press-start-2p@6.0.1 @fontsource/vt323@6.0.2
 
 # CJK fonts: download TTF, compress to woff2 to merge gstatic's slice chain
 # into a single self-hostable file.

@@ -7,6 +7,8 @@
 //
 // Everything else passes straight through to the assets fetcher.
 
+import { isLang, matchLang, type Lang } from "../src/i18n/langs";
+
 interface Env {
   ASSETS: Fetcher;
   DEFAULT_LANG: string;
@@ -14,16 +16,10 @@ interface Env {
   BRAND_HOME: string;
 }
 
-type Lang = "zh" | "en" | "ja";
-
 function pickLang(req: Request, fallback: string): Lang {
-  const al = (req.headers.get("accept-language") ?? "").toLowerCase();
-  for (const tag of al.split(",").map((s) => s.trim().split(";")[0])) {
-    if (tag.startsWith("ja")) return "ja";
-    if (tag.startsWith("zh")) return "zh";
-    if (tag.startsWith("en")) return "en";
-  }
-  return (fallback === "en" || fallback === "ja") ? fallback : "zh";
+  const accept = req.headers.get("accept-language") ?? "";
+  const tags = accept.split(",").map((s) => s.split(";")[0]);
+  return matchLang(tags) ?? (isLang(fallback) ? fallback : "zh");
 }
 
 // User-agent matcher for known search and AI crawlers. When one of these hits

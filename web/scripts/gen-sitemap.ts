@@ -4,7 +4,7 @@
 import { statSync, writeFileSync } from "node:fs";
 import { resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LANGS, PAGES } from "./pages";
+import { PAGES, pageLangs } from "./pages";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const root = resolve(__dirname, "..");
@@ -24,11 +24,12 @@ const today = new Date().toISOString().slice(0, 10);
 const urls: string[] = [];
 
 for (const page of PAGES) {
-  for (const lang of LANGS) {
+  const langs = pageLangs(page);
+  for (const lang of langs) {
     const distFile = resolve(dist, lang, page.slug, "index.html");
     if (!exists(distFile) && !exists(resolve(dist, lang, `${page.slug}.html`))) continue;
     const loc = pageUrl(lang, page.slug);
-    const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l, page.slug)}"/>`).join("\n");
+    const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l, page.slug)}"/>`).join("\n");
     urls.push(`  <url>
     <loc>${loc}</loc>
     <lastmod>${today}</lastmod>

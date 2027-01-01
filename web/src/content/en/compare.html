@@ -8,7 +8,7 @@ short answer to "which one should I use?".</p>
 <h2 id="tldr">TL;DR — which one should I use?</h2>
 
 <ul>
-  <li><strong>One file, no install, any OS, any device:</strong> use
+  <li><strong>One file or a few dozen, no install, any OS, any device:</strong> use
       <a href="/en/">dnglab-online</a>.</li>
   <li><strong>Hundreds or thousands of files, batch / scripted:</strong> use
       the <a href="https://github.com/dnglab/dnglab/releases">dnglab CLI</a>.</li>
@@ -37,8 +37,8 @@ short answer to "which one should I use?".</p>
     <tr><td>Runs on Windows / macOS</td>        <td>Yes</td>              <td>Yes</td>              <td>Yes</td></tr>
     <tr><td>Runs without internet (after first load)</td><td>Yes</td>     <td>Yes</td>              <td>Yes</td></tr>
     <tr><td>Files uploaded to a server</td>     <td>No (impossible)</td> <td>No</td>               <td>No</td></tr>
-    <tr><td>Batch / recursive folders</td>      <td>No (one file at a time)</td> <td>Yes</td>      <td>Yes</td></tr>
-    <tr><td>Multi-threaded</td>                 <td>No (single-threaded WASM)</td> <td>Yes</td>    <td>Yes (rayon)</td></tr>
+    <tr><td>Batch / recursive folders</td>      <td>Batch yes, folders no</td> <td>Yes</td>      <td>Yes</td></tr>
+    <tr><td>Multi-threaded</td>                 <td>Up to 3 files in parallel</td> <td>Yes</td>    <td>Yes (rayon)</td></tr>
     <tr><td>Speed (relative)</td>               <td>1×</td>              <td>~2–3×</td>            <td>~4–10×</td></tr>
     <tr><td>Output format</td>                  <td>Adobe DNG 1.4</td>   <td>Adobe DNG 1.6</td>   <td>Adobe DNG 1.4</td></tr>
     <tr><td>LJPEG-92 lossless compression</td>  <td>Yes (default)</td>   <td>Yes</td>              <td>Yes</td></tr>
@@ -65,7 +65,7 @@ nothing to install, no account, no upload, and no per-conversion fee.</p>
 <ul>
   <li>You're on Linux, ChromeOS, or any platform where Adobe DNG Converter
       doesn't run.</li>
-  <li>You have a single file to convert and don't want to install a Rust
+  <li>You have one or a few dozen files to convert and don't want to install a Rust
       toolchain or a Debian package.</li>
   <li>You care about privacy: the file physically cannot be uploaded because
       no backend is running.</li>
@@ -76,8 +76,8 @@ nothing to install, no account, no upload, and no per-conversion fee.</p>
 
 <p><strong>Limitations:</strong></p>
 <ul>
-  <li>v1 processes one file at a time — no batch / folder support.</li>
-  <li>WASM is single-threaded, so it is roughly 4–10× slower than the native
+  <li>Batches are limited by browser memory, and folders are not walked recursively.</li>
+  <li>Each file is converted on a single thread, so it is roughly 4–10× slower than the native
       dnglab CLI on the same machine.</li>
   <li>Mobile browsers may run out of memory on large lossless ARWs (60 MB+).</li>
   <li>It does <em>not</em> add Adobe-only goodies like DCP colour profiles or
@@ -187,12 +187,13 @@ RAW is filed at <a href="https://github.com/dnglab/dnglab/issues">dnglab/dnglab<
 support typically lands in the next minor release. Adobe's update cadence is
 slower (4–12 weeks).</p>
 
-<h3>Why isn't there a dnglab-online batch mode?</h3>
-<p>v1 keeps the UI minimal and constrains memory: a 100 MB CR3 already uses
-~700 MB transiently in the browser. Letting users queue 50 files at once
-would crash most browsers. The roadmap is to add a small queue (3–5 files
-sequential, not parallel) once browser memory APIs stabilise. For real batch
-work today, the dnglab CLI is the right tool.</p>
+<h3>How many files can dnglab-online convert at once?</h3>
+<p>There is no fixed limit. Files wait in a queue and are only read when their
+turn comes; up to three are converted in parallel on a desktop, and one at a
+time on phones or when a file is over 100 MB, because a 100 MB CR3 uses
+~700 MB transiently. Finished DNGs stay in the browser until you download
+them, so split very large jobs. For hundreds of files, the dnglab CLI is the
+right tool.</p>
 
 <h2>Related</h2>
 <p>Background: <a href="/en/about/">About dnglab-online</a>.

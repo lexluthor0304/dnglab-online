@@ -6,13 +6,14 @@
 // Vite resolves the file: dependency from web/package.json.
 
 import init, { convert_raw_to_dng, detect_camera } from "rawler-wasm";
+import { crc32 } from "../util/zip";
 
 declare const self: DedicatedWorkerGlobalScope;
 
 type Req =
   | { id: number; kind: "warm" }
-  | { id: number; kind: "detect"; bytes: Uint8Array }
-  | { id: number; kind: "convert"; bytes: Uint8Array; options: ConvertOptions };
+  | { id: number; kind: "detect"; file: File }
+  | { id: number; kind: "convert"; file: File; options: ConvertOptions; detect: boolean };
 
 type ConvertOptions = {
   lossless?: boolean;
@@ -28,6 +29,9 @@ type ConvertOptions = {
 let ready: Promise<void> | null = null;
 const ensure = (): Promise<void> => (ready ??= init().then(() => undefined));
 
+// Files are read here, one at a time, so a long queue costs no memory.
+const read = async (file: File): Promise<Uint8Array> => new Uint8Array(await file.arrayBuffer());
+
 self.onmessage = async (ev: MessageEvent<Req>) => {
   const msg = ev.data;
   try {
@@ -35,15 +39,21 @@ self.onmessage = async (ev: MessageEvent<Req>) => {
     if (msg.kind === "warm") {
       self.postMessage({ id: msg.id, kind: "warm-ok" });
     } else if (msg.kind === "detect") {
-      const info = detect_camera(msg.bytes);
+      const info = detect_camera(await read(msg.file));
       self.postMessage({ id: msg.id, kind: "detect-result", info });
     } else if (msg.kind === "convert") {
-      const dng = convert_raw_to_dng(msg.bytes, msg.options as unknown as Record<string, unknown>);
+      const bytes = await read(msg.file);
+      const info = msg.detect ? detect_camera(bytes) : null;
+      const dng = convert_raw_to_dng(bytes, msg.options as unknown as Record<string, unknown>);
+      const crc = crc32(dng);
       // Transfer the underlying buffer back so the main thread receives it without a copy.
-      self.postMessage({ id: msg.id, kind: "result", dng }, [dng.buffer]);
+      self.postMessage({ id: msg.id, kind: "result", dng, crc, info }, [dng.buffer]);
     }
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
-    self.postMessage({ id: msg.id, kind: "error", message });
+    // A Rust panic or failed allocation traps and leaves the instance in an
+    // undefined state; ordinary decode errors don't.
+    const fatal = e instanceof WebAssembly.RuntimeError;
+    self.postMessage({ id: msg.id, kind: "error", message, fatal });
   }
 };

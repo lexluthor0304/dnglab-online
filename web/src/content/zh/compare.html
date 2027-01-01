@@ -6,7 +6,7 @@
 <h2 id="tldr">一句话结论</h2>
 
 <ul>
-  <li><strong>只有一个文件、不想装东西、任意系统、任意设备：</strong>用
+  <li><strong>一张到几十张文件、不想装东西、任意系统、任意设备：</strong>用
       <a href="/zh/">dnglab-online</a>。</li>
   <li><strong>几百到几千张文件、想批量或脚本化：</strong>用
       <a href="https://github.com/dnglab/dnglab/releases">dnglab CLI</a>。</li>
@@ -34,7 +34,7 @@
     <tr><td>支持 Windows / macOS</td>          <td>是</td>               <td>是</td>               <td>是</td></tr>
     <tr><td>首次加载后离线可用</td>              <td>是</td>               <td>是</td>               <td>是</td></tr>
     <tr><td>文件会上传到服务器</td>              <td>否（技术上不可能）</td> <td>否</td>               <td>否</td></tr>
-    <tr><td>批量 / 文件夹递归</td>               <td>否（一次一个文件）</td> <td>是</td>               <td>是</td></tr>
+    <tr><td>批量 / 文件夹递归</td>               <td>支持批量，不支持文件夹</td> <td>是</td>               <td>是</td></tr>
     <tr><td>多线程</td>                         <td>否（单线程 WASM）</td> <td>是</td>               <td>是（rayon）</td></tr>
     <tr><td>速度（相对值）</td>                  <td>1×</td>              <td>~2–3×</td>            <td>~4–10×</td></tr>
     <tr><td>输出格式</td>                       <td>Adobe DNG 1.4</td>   <td>Adobe DNG 1.6</td>   <td>Adobe DNG 1.4</td></tr>
@@ -67,8 +67,8 @@ WebAssembly，再以静态网页的形式发布。把 CR3 / NEF / ARW 拖进上�
 
 <p><strong>限制：</strong></p>
 <ul>
-  <li>v1 一次只处理一个文件，不支持批量 / 文件夹。</li>
-  <li>WASM 是单线程的，所以同一台机器上比原生 dnglab CLI 慢 4–10 倍。</li>
+  <li>批量数量受浏览器内存限制，不支持文件夹递归。</li>
+  <li>每个文件只用单线程转换，所以同一台机器上比原生 dnglab CLI 慢 4–10 倍。</li>
   <li>移动端浏览器在 60 MB+ 的无损 ARW 上可能内存不足。</li>
   <li><em>不会</em>添加 Adobe 专属的内容，比如 DCP 颜色配置文件或镜头校正
       opcode——输出的是对原始 RAW 的忠实转换，而不是 Adobe 风味的版本。</li>
@@ -158,11 +158,10 @@ Capture One、darktable、RawTherapee 直接打开。去马赛克之后的像素
 共享校准数据；只要在 <a href="https://github.com/dnglab/dnglab/issues">dnglab/dnglab</a>
 提交一份样张，下一个 minor release 通常就会带上。Adobe 的更新节奏要慢一些（4–12 周）。</p>
 
-<h3>为什么 dnglab-online 没有批量模式？</h3>
-<p>v1 优先把 UI 做轻、把内存压住——一张 100 MB 的 CR3 在浏览器里瞬时就能用掉
-~700 MB。如果允许一次排队 50 个文件，多数浏览器会直接崩。Roadmap 是等浏览器
-内存 API 稳定后加一个小队列（3–5 个串行，而不是并行）。当下要批量，dnglab CLI
-才是正解。</p>
+<h3>dnglab-online 一次能转换多少个文件？</h3>
+<p>没有固定上限。文件会排队，轮到时才读入内存；桌面端最多 3 个同时转换，手机上或有文件超过
+100 MB 时改为逐个转换，因为一张 100 MB 的 CR3 瞬时就要用掉 ~700 MB。转换好的 DNG 在下载前
+都保存在浏览器里，所以文件特别多时请分批。几百张以上，dnglab CLI 才是正解。</p>
 
 <h2>相关</h2>
 <p>背景：<a href="/zh/about/">关于 dnglab-online</a>。

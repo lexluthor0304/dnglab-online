@@ -1,0 +1,20 @@
+<h2>Mon fichier RAW est-il envoyé sur un serveur ?</h2>
+<p>Non. Le site se compose de pages statiques et d’un module WebAssembly. Le décodage et l’encodage se font entièrement dans votre navigateur ; les données ne quittent jamais votre machine. Nous n’exploitons aucun serveur capable de recevoir vos images.</p>
+
+<h2>Quels appareils et formats sont pris en charge ?</h2>
+<p>Notamment Canon CR3 / CR2 / CRW, Nikon NEF / NRW, Sony ARW / SR2 / SRF, Fujifilm RAF, Olympus ORF, Panasonic / Leica RW2, Pentax PEF, Hasselblad 3FR et Phase One IIQ. La liste complète se trouve sur la page <a href="/fr/cameras/">Appareils pris en charge</a>.</p>
+
+<h2>Combien de temps dure la conversion ?</h2>
+<p>Cela dépend de la taille du fichier et du processeur. Un CR3 de 30 Mo prend généralement 1 à 3 secondes, un CR3 de 100 Mo environ 5 à 15 secondes, et un gros ARW Sony sans perte jusqu’à 30 secondes.</p>
+
+<h2>Quels navigateurs sont compatibles ?</h2>
+<p>Chrome / Edge 100 et plus, Firefox 100 et plus, Safari 15.4 et plus. Les mobiles fonctionnent, mais atteignent plus vite leurs limites de mémoire avec de gros RAW.</p>
+
+<h2>Les DNG sont-ils compatibles avec Lightroom ?</h2>
+<p>Oui. Le résultat est un DNG 1.4 standard avec EXIF, matrices de calibration et aperçu facultatif. Lightroom, Camera Raw et Capture One l’ouvrent directement.</p>
+
+<h2>Puis-je convertir plusieurs fichiers à la fois ?</h2>
+<p>Oui. Déposez ou sélectionnez plusieurs fichiers : ils passent dans une file d’attente, jusqu’à trois en parallèle sur ordinateur, puis se téléchargent un par un ou dans un ZIP. Les résultats restent dans le navigateur jusqu’au téléchargement ; fractionnez donc les très gros lots. Pour des centaines de fichiers ou des dossiers entiers, l’outil natif <a href="https://github.com/dnglab/dnglab/releases">dnglab CLI</a> est plus rapide.</p>
+
+<h2>Les métadonnées sont-elles modifiées ?</h2>
+<p>Les EXIF, la balance des blancs et les données d’objectif d’origine sont conservés. Seuls les champs exigés par la norme DNG sont ajoutés.</p>

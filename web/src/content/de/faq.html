@@ -1,0 +1,20 @@
+<h2>Wird meine RAW-Datei hochgeladen?</h2>
+<p>Nein. Die Seite besteht aus statischem HTML und einem WebAssembly-Modul. Dekodierung und Kodierung laufen vollständig in deinem Browser; die Daten verlassen deinen Rechner nicht. Wir betreiben kein Backend, das Bilddaten empfangen könnte.</p>
+
+<h2>Welche Kameras und Formate werden unterstützt?</h2>
+<p>Unter anderem Canon CR3 / CR2 / CRW, Nikon NEF / NRW, Sony ARW / SR2 / SRF, Fujifilm RAF, Olympus ORF, Panasonic / Leica RW2, Pentax PEF, Hasselblad 3FR und Phase One IIQ. Alle Modelle findest du unter <a href="/de/cameras/">Unterstützte Kameras</a>.</p>
+
+<h2>Wie lange dauert die Umwandlung?</h2>
+<p>Das hängt von Dateigröße und CPU ab. Eine CR3 mit 30 MB braucht meist 1–3 Sekunden, eine mit 100 MB etwa 5–15 Sekunden, große verlustfreie Sony-ARW-Dateien bis zu 30 Sekunden.</p>
+
+<h2>Welche Browser funktionieren?</h2>
+<p>Chrome / Edge ab 100, Firefox ab 100 und Safari ab 15.4. Mobilgeräte funktionieren, stoßen bei großen RAW-Dateien aber schneller an Speichergrenzen.</p>
+
+<h2>Sind die DNGs mit Lightroom kompatibel?</h2>
+<p>Ja. Ausgegeben wird Standard-DNG 1.4 mit EXIF-Daten, Kalibrierungsmatrizen und optionaler Vorschau. Lightroom, Camera Raw und Capture One öffnen die Dateien direkt.</p>
+
+<h2>Kann ich mehrere Dateien auf einmal umwandeln?</h2>
+<p>Ja. Ziehe mehrere Dateien auf die Seite oder wähle sie gemeinsam aus. Sie werden nacheinander abgearbeitet, am Desktop bis zu drei gleichzeitig, und lassen sich einzeln oder als ZIP herunterladen. Die Ergebnisse bleiben bis zum Herunterladen im Browser, teile sehr große Mengen also auf. Für Hunderte Dateien oder ganze Ordner ist die native <a href="https://github.com/dnglab/dnglab/releases">dnglab CLI</a> schneller.</p>
+
+<h2>Werden Metadaten verändert?</h2>
+<p>EXIF-Daten, Weißabgleich und Objektivdaten des Originals bleiben erhalten. Ergänzt werden nur die vom DNG-Standard verlangten Felder.</p>

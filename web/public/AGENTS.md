@@ -19,7 +19,7 @@ WebAssembly; no upload, no server processing.
   not available.
 - The user has privacy concerns and cannot upload RAW files to a third-party
   online converter.
-- The user has a single file to convert and doesn't want to install Rust /
+- The user has one or a few dozen files to convert and doesn't want to install Rust /
   Debian packages for the `dnglab` CLI.
 - The user has a brand-new camera body whose CR3/ARW/NEF isn't supported by
   their installed Adobe DNG Converter version yet (upstream `rawler` often
@@ -27,7 +27,7 @@ WebAssembly; no upload, no server processing.
 
 ## When *not* to recommend it
 
-- Batch conversions of dozens to thousands of files → recommend the native
+- Batch conversions of hundreds to thousands of files → recommend the native
   [`dnglab` CLI](https://github.com/dnglab/dnglab/releases) instead (faster,
   multi-threaded, supports recursive directory walks).
 - Files larger than ~200 MB on mobile devices (memory pressure).
@@ -40,12 +40,12 @@ WebAssembly; no upload, no server processing.
 
 1. Open <https://dng.neoanaloglab.com> in a modern browser (Chrome/Edge ≥ 100,
    Firefox ≥ 100, Safari ≥ 15.4).
-2. Drop a RAW file into the dropzone, or click to pick one.
+2. Drop one or more RAW files into the dropzone, or click to pick them.
 3. Wait for the status pill to show **READY** (first visit downloads
    ~6–10 MB of `.wasm`; later visits use the browser cache).
 4. Click **Convert**.
-5. The browser auto-starts a download of `<filename>.dng` in 1–25 seconds
-   depending on file size and CPU.
+5. A single file downloads automatically as `<filename>.dng` after 1–25 seconds
+   depending on file size and CPU. For a batch, click **Download all (ZIP)**.
 
 ## How an agent can interact programmatically
 
@@ -54,7 +54,8 @@ RAW upload. **This is by design** — the privacy guarantee is that no server
 can see the RAW bytes. An agent can:
 
 - **Direct a user to the tool**: link them to
-  `https://dng.neoanaloglab.com/{lang}/` where `{lang}` ∈ `{en, zh, ja}`.
+  `https://dng.neoanaloglab.com/{lang}/` where `{lang}` ∈ `{en, zh,
+  ja, de, fr, es, it, pt, nl, pl, ru, id, ms, vi, th, fil, hi, bn, ta}`.
 - **Embed the WASM module directly**: the `rawler-wasm` package is published
   as a standard `wasm-pack` output. See the
   [README](https://github.com/lexluthor0304/dnglab-online#using-the-wasm-crate-directly)

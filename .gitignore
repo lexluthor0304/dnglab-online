@@ -21,6 +21,22 @@ web/.dev.vars
 web/zh/
 web/en/
 web/ja/
+web/de/
+web/fr/
+web/es/
+web/it/
+web/pt/
+web/nl/
+web/pl/
+web/ru/
+web/id/
+web/ms/
+web/vi/
+web/th/
+web/fil/
+web/hi/
+web/bn/
+web/ta/
 web/index.html
 web/src/data/cameras.json
 

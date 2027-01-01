@@ -11,8 +11,8 @@ The original Rust CLI (`dnglab`) and library (`rawler`) are preserved unchanged.
 
 ## Try it
 
-<https://dng.neoanaloglab.com> — drag a RAW file into the page, get a DNG back.
-Available in English, 中文, and 日本語.
+<https://dng.neoanaloglab.com> — drag RAW files into the page, get DNGs back.
+Available in 19 languages.
 
 ## Why
 
@@ -31,7 +31,10 @@ files to a third party.
   [SUPPORTED_CAMERAS.md](SUPPORTED_CAMERAS.md).
 - **Lossless DNG (LJPEG-92)** by default; uncompressed is one option toggle away.
 - **Preview, thumbnail, scaling toggles** exposed in the UI.
-- **Trilingual** with localized `/en/`, `/zh/`, `/ja/` routes and SEO metadata.
+- **Batch conversion.** Queue many files, convert up to three in parallel, and
+  download them one by one or as a ZIP.
+- **19 languages** with localized routes (`/en/`, `/zh/`, `/de/`, `/hi/`, …) and
+  SEO metadata. The list lives in `web/src/i18n/langs.ts`.
 - **Retro pixel-font / CRT aesthetic**, optional CRT scanline effect.
 - **Privacy-friendly.** No analytics beyond a single GA4 page-view tag (opt-out
   via cookie banner). No file upload, no fingerprinting, no third-party widgets.
@@ -104,7 +107,7 @@ npm run dev         # generates HTML, starts Vite on http://localhost:5173
 ```
 
 `npm run dev` runs the page generator first (`scripts/gen-pages.ts` materializes
-trilingual HTML files) and then Vite. The dev server reloads on TS/CSS changes;
+HTML files for every language) and then Vite. The dev server reloads on TS/CSS changes;
 re-run `npm run wasm` if you touch Rust.
 
 ### Production build

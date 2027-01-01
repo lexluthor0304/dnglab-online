@@ -68,3 +68,14 @@
 html[lang="ja"] { --font-body: "DotGothic16", "VT323", ui-monospace, monospace; }
 html[lang="zh"] { --font-body: "Zpix", "VT323", ui-monospace, monospace; }
 html[lang="en"] { --font-body: "VT323", ui-monospace, monospace; }
+
+/* Scripts the pixel fonts don't cover. Monospace fallbacks and disabled
+ * smoothing make their stacked marks unreadable, so use the system UI font. */
+html:is([lang="th"], [lang="hi"], [lang="bn"], [lang="ta"]) {
+  --font-body: system-ui, sans-serif;
+  --font-display: system-ui, sans-serif;
+}
+html:is([lang="th"], [lang="hi"], [lang="bn"], [lang="ta"]) body {
+  -webkit-font-smoothing: auto;
+  line-height: 1.8;
+}

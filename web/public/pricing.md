@@ -10,7 +10,7 @@ tier, no signup, no usage cap, no "contact sales" gate.
 - Signup: **None**
 - Usage cap: **None** (limited only by the user's own browser memory and CPU)
 - File size cap: **None enforced** (practical ceiling ≈ 200 MB on desktop, lower on mobile)
-- Files per session: **Unlimited** (one at a time; refresh between conversions is not required)
+- Files per session: **Unlimited** (batch queue with ZIP download, limited by browser memory)
 - Watermarks on output: **None**
 - Output ownership: **User retains all rights to the input RAW and output DNG**
 
@@ -21,7 +21,8 @@ tier, no signup, no usage cap, no "contact sales" gate.
 - Optional embedded preview image
 - Optional embedded thumbnail
 - Optional white-level scaling
-- Trilingual UI: English, 简体中文, 日本語
+- Batch conversion with ZIP download
+- UI in 19 languages
 - 100% client-side: no upload, no server-side processing, no telemetry beyond a single GA4 page-view tag
 
 ## Hosting / infrastructure costs (paid by NeoAnalogLab)

@@ -2,8 +2,13 @@
 // gen-pages.ts walks this list to materialize the actual *.html files
 // before Vite reads them.
 
-export type Lang = "zh" | "en" | "ja";
-export const LANGS: Lang[] = ["zh", "en", "ja"];
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { LANGS, type Lang } from "../src/i18n/langs";
+
+export { LANG_INFO, LANGS, type Lang } from "../src/i18n/langs";
+
+const contentDir = fileURLToPath(new URL("../src/content/", import.meta.url));
 
 export type PageKind = "tool" | "content" | "cameras";
 
@@ -33,3 +38,8 @@ export const PAGES: PageDef[] = [
   { slug: "guides/arw",  kind: "content", titleKey: "nav.guides",      descKey: "tagline",         bodyFile: "guides-arw.html" },
   { slug: "compare",     kind: "content", titleKey: "compare.title",   descKey: "compare.desc",    bodyFile: "compare.html" },
 ];
+
+/** Languages a page exists in: those that have a translated body file. */
+export function pageLangs(page: PageDef): Lang[] {
+  return LANGS.filter((l) => !page.bodyFile || existsSync(`${contentDir}${l}/${page.bodyFile}`));
+}

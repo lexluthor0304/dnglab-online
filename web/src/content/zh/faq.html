@@ -24,9 +24,10 @@ Safari ≥ 15.4。手机端可用但不推荐——RAW 文件通常 30–100 MB�
 能被 Lightroom Classic / Lightroom CC / Camera Raw / Capture One 直接打开。</p>
 
 <h2>可以批量转换吗？</h2>
-<p>v1 版本一次只能处理一张文件。如果你需要批量，建议下载原生 dnglab CLI：
-<a href="https://github.com/dnglab/dnglab/releases">github.com/dnglab/dnglab/releases</a>，
-速度更快也支持目录递归。</p>
+<p>可以。一次拖入或选中多个文件即可，它们会排队转换（桌面端最多 3 个同时进行），完成后可以
+逐个下载，也可以打包成 ZIP 一次下载。结果在下载前都保存在浏览器里，所以文件特别多时请分批处理。
+如果有几百张文件或要处理整个目录，原生 dnglab CLI 更快，也支持目录递归：
+<a href="https://github.com/dnglab/dnglab/releases">github.com/dnglab/dnglab/releases</a>。</p>
 
 <h2>会改写元数据吗？</h2>
 <p>不会主动改写。DNG 中保留原始 RAW 的 EXIF、白平衡、镜头参数，仅添加 DNG 必需的字段

@@ -4,7 +4,7 @@
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PAGES, LANGS, type Lang, type PageDef } from "./pages";
+import { PAGES, LANGS, LANG_INFO, pageLangs, type Lang, type PageDef } from "./pages";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const root = resolve(__dirname, "..");
@@ -24,11 +24,20 @@ function loadDotEnv(file: string): Record<string, string> {
 const envFile = loadDotEnv(resolve(root, ".env.production"));
 const fromEnv = (key: string, fallback = "") => process.env[key] ?? envFile[key] ?? fallback;
 
-const dicts: Record<Lang, Record<string, string>> = {
-  zh: JSON.parse(readFileSync(resolve(root, "src/i18n/locales/zh.json"), "utf8")),
-  en: JSON.parse(readFileSync(resolve(root, "src/i18n/locales/en.json"), "utf8")),
-  ja: JSON.parse(readFileSync(resolve(root, "src/i18n/locales/ja.json"), "utf8")),
-};
+// English fills any key a locale doesn't translate.
+const readDict = (lang: Lang): Record<string, string> =>
+  JSON.parse(readFileSync(resolve(root, `src/i18n/locales/${lang}.json`), "utf8"));
+const dicts = Object.fromEntries(
+  LANGS.map((l) => [l, { ...readDict("en"), ...readDict(l) }]),
+) as Record<Lang, Record<string, string>>;
+
+const availability = new Map(PAGES.map((p) => [p.slug, pageLangs(p)]));
+
+/** Link attributes for a page, falling back to English where untranslated. */
+function linkTo(lang: Lang, slug: string): string {
+  const exists = availability.get(slug)?.includes(lang);
+  return `href="/${exists ? lang : "en"}/${slug}${slug ? "/" : ""}"${exists ? "" : ' hreflang="en"'}`;
+}
 
 const SITE_ORIGIN = fromEnv("VITE_SITE_ORIGIN", "https://dng.neoanaloglab.com");
 const BRAND_HOME  = fromEnv("VITE_BRAND_HOME",  "https://neoanaloglab.com");
@@ -56,8 +65,6 @@ function tt(lang: Lang, key: string): string {
 }
 
 // ---------------- JSON-LD schema generation ----------------
-
-const LANG_TAG: Record<Lang, string> = { zh: "zh-CN", en: "en-US", ja: "ja-JP" };
 
 function pageUrl(lang: Lang, slug: string): string {
   return `${SITE_ORIGIN}/${lang}/${slug}${slug ? "/" : ""}`;
@@ -87,7 +94,7 @@ function websiteNode() {
     "alternateName": ["NeoAnalogLab DNG Converter", "dnglab online"],
     "description": "Free, fully client-side RAW → DNG converter that runs in the browser.",
     "publisher": { "@id": ORG_ID },
-    "inLanguage": LANGS.map(l => LANG_TAG[l]),
+    "inLanguage": LANGS.map(l => LANG_INFO[l].tag),
   };
 }
 
@@ -121,7 +128,8 @@ function softwareApplicationNode() {
       "LJPEG-92 lossless DNG compression",
       "Optional embedded preview and thumbnail",
       "100% client-side (no upload, no server processing)",
-      "Trilingual UI: English, 简体中文, 日本語",
+      "Batch conversion with ZIP download",
+      `UI in ${LANGS.length} languages: ${LANGS.map(l => LANG_INFO[l].name).join(", ")}`,
     ],
   };
 }
@@ -180,7 +188,7 @@ function faqPageNode(lang: Lang, page: PageDef, html: string) {
     "@type": "FAQPage",
     "@id": pageUrl(lang, page.slug) + "#faqpage",
     "url": pageUrl(lang, page.slug),
-    "inLanguage": LANG_TAG[lang],
+    "inLanguage": LANG_INFO[lang].tag,
     "mainEntity": faq.map(({ q, a }) => ({
       "@type": "Question",
       "name": q,
@@ -217,7 +225,7 @@ function howToNode(lang: Lang, page: PageDef, html: string) {
     "@type": "HowTo",
     "@id": url + "#howto",
     "url": url,
-    "inLanguage": LANG_TAG[lang],
+    "inLanguage": LANG_INFO[lang].tag,
     "name": `${tt(lang, page.titleKey)} — ${page.slug.includes("cr3") ? "Canon CR3 → DNG" : "Sony ARW → DNG"}`,
     "description": extractIntro(html),
     "totalTime": "PT1M",
@@ -239,7 +247,7 @@ function articleNode(lang: Lang, page: PageDef, html: string) {
     "@type": "Article",
     "@id": url + "#article",
     "url": url,
-    "inLanguage": LANG_TAG[lang],
+    "inLanguage": LANG_INFO[lang].tag,
     "headline": tt(lang, page.titleKey),
     "description": extractIntro(html) || tt(lang, page.descKey),
     "isPartOf": { "@id": SITE_ID },
@@ -275,7 +283,7 @@ function jsonLdFor(lang: Lang, page: PageDef, body: string): string {
       "@type": "WebPage",
       "@id": pageUrl(lang, page.slug) + "#webpage",
       "url": pageUrl(lang, page.slug),
-      "inLanguage": LANG_TAG[lang],
+      "inLanguage": LANG_INFO[lang].tag,
       "name": tt(lang, page.titleKey),
       "isPartOf": { "@id": SITE_ID },
       "about": { "@id": APP_ID },
@@ -295,19 +303,19 @@ function head(lang: Lang, page: PageDef): string {
   const path  = `/${lang}/${page.slug}${page.slug ? "/" : ""}`;
   const canonical = `${SITE_ORIGIN}${path}`;
 
-  const alt = LANGS.map(l => `  <link rel="alternate" hreflang="${l}" href="${SITE_ORIGIN}/${l}/${page.slug}${page.slug ? "/" : ""}">`).join("\n");
+  const langs = availability.get(page.slug)!;
+  const alt = langs.map(l => `  <link rel="alternate" hreflang="${l}" href="${SITE_ORIGIN}/${l}/${page.slug}${page.slug ? "/" : ""}">`).join("\n");
 
   // Per-language CJK pixel-font preload, only for the current language.
   const fontPreload =
     lang === "ja" ? `<link rel="preload" as="font" type="font/woff2" href="/fonts/DotGothic16-Regular.woff2" crossorigin>`
     : lang === "zh" ? `<link rel="preload" as="font" type="font/woff2" href="/fonts/Zpix.woff2" crossorigin>`
-    : `<link rel="preload" as="font" type="font/woff2" href="/fonts/PressStart2P-Regular.woff2" crossorigin>`;
+    : lang === "en" ? `<link rel="preload" as="font" type="font/woff2" href="/fonts/PressStart2P-Regular.woff2" crossorigin>`
+    : "";
 
-  const ogLocale = lang === "zh" ? "zh_CN" : lang === "ja" ? "ja_JP" : "en_US";
-  const ogAltLocales = LANGS.filter(l => l !== lang).map(l => {
-    const code = l === "zh" ? "zh_CN" : l === "ja" ? "ja_JP" : "en_US";
-    return `  <meta property="og:locale:alternate" content="${code}">`;
-  }).join("\n");
+  const ogCode = (l: Lang) => LANG_INFO[l].tag.replace("-", "_");
+  const ogAltLocales = langs.filter(l => l !== lang)
+    .map(l => `  <meta property="og:locale:alternate" content="${ogCode(l)}">`).join("\n");
 
   return `  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -322,18 +330,33 @@ ${alt}
   <meta property="og:type" content="website">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${SITE_ORIGIN}/og-cover.png">
-  <meta property="og:locale" content="${ogLocale}">
+  <meta property="og:locale" content="${ogCode(lang)}">
 ${ogAltLocales}
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   ${fontPreload}
   <link rel="stylesheet" href="/src/styles/index.css">
-  <script>window.__LANG__="${lang}";</script>
+  <script>window.__DICT__=${JSON.stringify(dicts[lang]).replace(/</g, "\\u003c")};</script>
   ${gaSnippet()}`;
 }
 
-function header(lang: Lang): string {
-  const link = (slug: string, key: string) => `<a href="/${lang}/${slug}${slug ? "/" : ""}" data-i18n="${key}">${escapeHtml(tt(lang, key))}</a>`;
+function langMenu(lang: Lang, page: PageDef): string {
+  // Same page in the other language where it exists, else that language's home.
+  const links = LANGS.map((l) => {
+    const slug = availability.get(page.slug)!.includes(l) ? page.slug : "";
+    const current = l === lang ? ' aria-current="true"' : "";
+    return `<a href="/${l}/${slug}${slug ? "/" : ""}" lang="${l}" hreflang="${l}"${current}>${LANG_INFO[l].name}</a>`;
+  });
+  return `<details class="lang-switcher">
+      <summary aria-label="${escapeHtml(tt(lang, "lang.switcher"))}: ${LANG_INFO[lang].name}">${LANG_INFO[lang].name}</summary>
+      <div>
+        ${links.join("\n        ")}
+      </div>
+    </details>`;
+}
+
+function header(lang: Lang, page: PageDef): string {
+  const link = (slug: string, key: string) => `<a ${linkTo(lang, slug)} data-i18n="${key}">${escapeHtml(tt(lang, key))}</a>`;
   return `<header class="site-header">
   <a class="brand" href="/${lang}/" data-i18n="header.brand">${escapeHtml(tt(lang, "header.brand"))}</a>
   <nav>
@@ -352,18 +375,14 @@ function header(lang: Lang): string {
          data-icon="octicon-star" data-show-count="true"
          aria-label="Star ${escapeHtml(REPO_SLUG)} on GitHub">Star</a>
     </span>
-    <span class="lang-switcher" aria-label="${escapeHtml(tt(lang, "lang.switcher"))}">
-      <a href="/zh/" data-lang="zh">中</a>
-      <a href="/en/" data-lang="en">EN</a>
-      <a href="/ja/" data-lang="ja">日</a>
-    </span>
+    ${langMenu(lang, page)}
     <button type="button" class="btn btn-secondary" data-crt-toggle aria-pressed="false" data-i18n="crt.toggle">${escapeHtml(tt(lang, "crt.toggle"))}</button>
   </div>
 </header>`;
 }
 
 function footer(lang: Lang): string {
-  const link = (slug: string, key: string) => `<a href="/${lang}/${slug}/" data-i18n="${key}">${escapeHtml(tt(lang, key))}</a>`;
+  const link = (slug: string, key: string) => `<a ${linkTo(lang, slug)} data-i18n="${key}">${escapeHtml(tt(lang, key))}</a>`;
   return `<footer class="site-footer">
   <p>
     <a href="${BRAND_HOME}" data-i18n="footer.copyright">${escapeHtml(tt(lang, "footer.copyright"))}</a>
@@ -377,16 +396,12 @@ function footer(lang: Lang): string {
 </footer>`;
 }
 
-function entryShim(lang: Lang, kind: PageDef["kind"]): string {
-  const dict = `/src/i18n/t-${lang}.ts`;
+function entryShim(kind: PageDef["kind"]): string {
   const entry =
     kind === "tool"    ? "/src/entries/converter.ts"
     : kind === "cameras" ? "/src/entries/cameras.ts"
     :                    "/src/entries/content.ts";
-  return `<script type="module">
-    import "${dict}";
-    import "${entry}";
-  </script>`;
+  return `<script type="module" src="${entry}"></script>`;
 }
 
 function toolBody(lang: Lang): string {
@@ -404,10 +419,10 @@ function toolBody(lang: Lang): string {
     <span class="icon" aria-hidden="true" data-i18n="tool.dropzone.icon">${escapeHtml(tt(lang, "tool.dropzone.icon"))}</span>
     <p data-i18n="tool.dropzone.text">${escapeHtml(tt(lang, "tool.dropzone.text"))}</p>
     <p class="hint" data-i18n="tool.dropzone.hint">${escapeHtml(tt(lang, "tool.dropzone.hint"))}</p>
-    <input type="file">
+    <input type="file" multiple>
   </div>
 
-  <p id="detected" class="detected"></p>
+  <ul id="file-list" class="file-list" hidden></ul>
 
   <form id="options" class="options" hidden>
     <label><input type="checkbox" name="lossless" checked>     <span data-i18n="tool.options.lossless">${escapeHtml(tt(lang, "tool.options.lossless"))}</span></label>
@@ -416,12 +431,13 @@ function toolBody(lang: Lang): string {
     <label><input type="checkbox" name="applyScaling">         <span data-i18n="tool.options.applyScaling">${escapeHtml(tt(lang, "tool.options.applyScaling"))}</span></label>
   </form>
 
+  <p id="summary" class="summary" aria-live="polite"></p>
   <div id="progress" class="progress" hidden></div>
 
   <div class="actions">
     <button type="button" id="convert-btn" class="btn" disabled data-i18n="tool.convert">${escapeHtml(tt(lang, "tool.convert"))}</button>
     <button type="button" id="reset-btn" class="btn btn-secondary" hidden data-i18n="tool.reset">${escapeHtml(tt(lang, "tool.reset"))}</button>
-    <a id="download" class="btn" hidden data-i18n="tool.download">${escapeHtml(tt(lang, "tool.download"))}</a>
+    <button type="button" id="download" class="btn" hidden data-i18n="tool.download">${escapeHtml(tt(lang, "tool.download"))}</button>
   </div>
 
   <div id="sidebar-ad" class="ad-host"></div>
@@ -457,18 +473,9 @@ function camerasBody(lang: Lang, page: PageDef, contentHtml: string): string {
 </main>`;
 }
 
-function loadBody(lang: Lang, file: string): string {
-  const path = resolve(root, "src/content", lang, file);
-  if (!existsSync(path)) {
-    // Fallback: empty placeholder so page builds even before content is written.
-    return `<p><em>(content TBD)</em></p>`;
-  }
-  return readFileSync(path, "utf8");
-}
-
 function renderRootLanding(): string {
   // The root URL serves a real 200 page with the canonical product description
-  // and links to all three language versions. Human browsers run redirect.ts
+  // and links to every language version. Human browsers run redirect.ts
   // and bounce to /{lang}/ via Accept-Language detection within ~50ms; AI
   // crawlers (which do not execute JS) see this content and can index/cite it.
   // The Cloudflare Worker also short-circuits the redirect for known bot UAs
@@ -490,7 +497,7 @@ function renderRootLanding(): string {
     "alternateName": ["NeoAnalogLab DNG Converter", "dnglab online"],
     "description": "Free, fully client-side RAW → DNG converter that runs in the browser.",
     "publisher": { "@id": `${SITE_ORIGIN}/#organization` },
-    "inLanguage": ["zh-CN", "en-US", "ja-JP"]
+    "inLanguage": LANGS.map(l => LANG_INFO[l].tag)
   };
   const softwareSchema = {
     "@context": "https://schema.org",
@@ -522,7 +529,8 @@ function renderRootLanding(): string {
       "LJPEG-92 lossless DNG compression",
       "Optional embedded preview and thumbnail",
       "100% client-side (no upload, no server processing)",
-      "Trilingual UI: English, 简体中文, 日本語"
+      "Batch conversion with ZIP download",
+      `UI in ${LANGS.length} languages: ${LANGS.map(l => LANG_INFO[l].name).join(", ")}`
     ]
   };
   const altLinks = LANGS.map(l => `  <link rel="alternate" hreflang="${l}" href="${SITE_ORIGIN}/${l}/">`).join("\n");
@@ -572,9 +580,7 @@ ${altLinks}
   <div class="langs" aria-label="Choose a language">
     <p><strong>Choose a language:</strong></p>
     <p>
-      <a href="/zh/" hreflang="zh">中文</a>
-      <a href="/en/" hreflang="en">English</a>
-      <a href="/ja/" hreflang="ja">日本語</a>
+      ${LANGS.map(l => `<a href="/${l}/" lang="${l}" hreflang="${l}">${LANG_INFO[l].name}</a>`).join("\n      ")}
     </p>
   </div>
 
@@ -595,7 +601,7 @@ function renderPage(lang: Lang, page: PageDef): string {
   if (page.kind === "tool") {
     body = toolBody(lang);
   } else {
-    rawContent = page.bodyFile ? loadBody(lang, page.bodyFile) : `<p>(empty)</p>`;
+    rawContent = readFileSync(resolve(root, "src/content", lang, page.bodyFile!), "utf8");
     body = page.kind === "cameras" ? camerasBody(lang, page, rawContent) : contentBody(lang, page, rawContent);
   }
   const jsonLd = jsonLdFor(lang, page, rawContent);
@@ -606,11 +612,11 @@ ${head(lang, page)}
 ${jsonLd}
 </head>
 <body>
-${header(lang)}
+${header(lang, page)}
 ${body}
 ${footer(lang)}
 <script async defer src="https://buttons.github.io/buttons.js"></script>
-${entryShim(lang, page.kind)}
+${entryShim(page.kind)}
 </body>
 </html>
 `;
@@ -632,8 +638,8 @@ writeOut("index.html", renderRootLanding());
 
 // Per-language pages.
 let count = 1;
-for (const lang of LANGS) {
-  for (const page of PAGES) {
+for (const page of PAGES) {
+  for (const lang of pageLangs(page)) {
     const rel = page.slug
       ? `${lang}/${page.slug}/index.html`
       : `${lang}/index.html`;

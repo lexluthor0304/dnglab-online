@@ -8,7 +8,7 @@
 <h2 id="tldr">結論（一言）</h2>
 
 <ul>
-  <li><strong>1 ファイルだけ・インストール不要・どんな OS / 端末でも：</strong>
+  <li><strong>1〜数十ファイル・インストール不要・どんな OS / 端末でも：</strong>
       <a href="/ja/">dnglab-online</a> を使う。</li>
   <li><strong>数百〜数千ファイルをバッチ／スクリプトで処理：</strong>
       <a href="https://github.com/dnglab/dnglab/releases">dnglab CLI</a> を使う。</li>
@@ -36,7 +36,7 @@
     <tr><td>Windows / macOS で動作</td>        <td>Yes</td>              <td>Yes</td>              <td>Yes</td></tr>
     <tr><td>初回ロード後オフライン可</td>          <td>Yes</td>              <td>Yes</td>              <td>Yes</td></tr>
     <tr><td>ファイルがサーバへ送信される</td>      <td>No（仕組み上不可能）</td> <td>No</td>               <td>No</td></tr>
-    <tr><td>バッチ／フォルダ再帰</td>             <td>No（1 ファイルずつ）</td> <td>Yes</td>             <td>Yes</td></tr>
+    <tr><td>バッチ／フォルダ再帰</td>             <td>バッチ可、フォルダ不可</td> <td>Yes</td>             <td>Yes</td></tr>
     <tr><td>マルチスレッド</td>                  <td>No（シングルスレッド WASM）</td> <td>Yes</td>     <td>Yes（rayon）</td></tr>
     <tr><td>処理速度（相対）</td>                <td>1×</td>              <td>~2–3×</td>            <td>~4–10×</td></tr>
     <tr><td>出力フォーマット</td>                <td>Adobe DNG 1.4</td>   <td>Adobe DNG 1.6</td>   <td>Adobe DNG 1.4</td></tr>
@@ -63,7 +63,7 @@
 <p><strong>こんな時に最適：</strong></p>
 <ul>
   <li>Linux、ChromeOS など Adobe DNG Converter が動かない環境にいる。</li>
-  <li>変換したいファイルが 1〜2 個だけ。Rust ツールチェーンや Debian パッケージは
+  <li>変換したいファイルが 1〜数十個。Rust ツールチェーンや Debian パッケージは
       入れたくない。</li>
   <li>プライバシーを重視する。バックエンドが存在しないので物理的にアップロード
       できない。</li>
@@ -73,8 +73,8 @@
 
 <p><strong>制約：</strong></p>
 <ul>
-  <li>v1 では一度に 1 ファイルのみ処理可能。バッチ／フォルダ非対応。</li>
-  <li>WASM はシングルスレッドなので、同じマシンでネイティブの dnglab CLI より
+  <li>バッチの規模はブラウザのメモリに制限され、フォルダの再帰処理には非対応。</li>
+  <li>1 ファイルの変換はシングルスレッドなので、同じマシンでネイティブの dnglab CLI より
       4〜10 倍ほど遅い。</li>
   <li>モバイルブラウザでは 60 MB+ のロスレス ARW でメモリ不足になることがある。</li>
   <li>Adobe 専用の DCP カラープロファイルやレンズ補正 opcode は<em>追加しない</em>。
@@ -174,12 +174,12 @@ HTML / CSS / JS をダウンロードします。それ以降はブラウザが�
 登録すれば、次の minor release で対応されることが多いです。Adobe の更新サイクルは
 もう少し遅め（4〜12 週）です。</p>
 
-<h3>なぜ dnglab-online にはバッチモードがないのですか？</h3>
-<p>v1 では UI を最小限にし、メモリを抑えるのが優先です。100 MB の CR3 ですら
-ブラウザ内で一時的に ~700 MB を使います。50 ファイルをキューに入れさせれば多くの
-ブラウザがクラッシュします。今後ブラウザのメモリ API が安定したら、3〜5 ファイル
-の小さな順次キュー（並列ではない）を追加する計画です。今すぐバッチが必要なら
-dnglab CLI が正解です。</p>
+<h3>dnglab-online は一度に何ファイル変換できますか？</h3>
+<p>決まった上限はありません。ファイルは順番待ちになり、順番が来てから読み込まれます。
+デスクトップでは最大 3 ファイルを並列に、スマートフォンや 100 MB を超えるファイルが
+ある場合は 1 つずつ変換します（100 MB の CR3 は一時的に ~700 MB を使うため）。
+変換済みの DNG はダウンロードするまでブラウザ内に残るので、枚数が非常に多い場合は
+分けて処理してください。数百ファイル以上なら dnglab CLI が正解です。</p>
 
 <h2>関連</h2>
 <p>背景：<a href="/ja/about/">dnglab-online について</a>。

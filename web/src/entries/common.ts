@@ -1,10 +1,8 @@
-// Shared bootstrap logic that every page entry runs after its
-// language-specific dictionary has been loaded.
+// Shared bootstrap logic that every page entry runs.
 
-import { initLangSwitcher } from "../ui/LangSwitcher";
 import { initCrtToggle } from "../ui/CrtToggle";
 import { initConsentLink } from "../ui/ConsentBanner";
-import { lang, t } from "../i18n/t";
+import { t } from "../i18n/t";
 
 export function initChrome(): void {
   // Translate every element with a data-i18n="key" attribute.
@@ -21,8 +19,18 @@ export function initChrome(): void {
     }
   }
 
-  const langHost = document.querySelector<HTMLElement>(".lang-switcher");
-  if (langHost) initLangSwitcher(langHost, lang());
+  // The language menu is a plain <details>; only closing it needs help.
+  const langMenu = document.querySelector<HTMLDetailsElement>(".lang-switcher");
+  if (langMenu) {
+    document.addEventListener("click", (e) => {
+      if (!langMenu.contains(e.target as Node)) langMenu.open = false;
+    });
+    langMenu.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      langMenu.open = false;
+      langMenu.querySelector("summary")?.focus();
+    });
+  }
 
   const crtBtn = document.querySelector<HTMLElement>("[data-crt-toggle]");
   if (crtBtn) initCrtToggle(crtBtn);
